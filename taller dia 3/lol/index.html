@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>League of Legends — Campeones</title>
+    <style>
+        :root{
+            --accent-1: #785A28;
+            --accent-2: #C89B3C;
+            --accent-3: #F0E6D8;
+            --dark: #0A1428;
+            --blue: #0A8CC9;
+            --gold: #C89B3C;
+        }
+        *{box-sizing:border-box}
+        html,body{height:100%;margin:0;font-family:'Segoe UI', Roboto, monospace;}
+        body{
+          font-family: 'Lato', sans-serif;
+            background-color: var(--black);
+            background-image: url('https://www.xtrafondos.com/wallpapers/league-of-legends-personajes-poster-3154.jpg');
+            /* Abstract dark background */
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: var(--white);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        main#app{
+            width:100%;
+            max-width:700px;
+            background: linear-gradient(135deg, rgba(10,20,40,0.95) 0%, rgba(10,27,42,0.95) 100%),
+                        radial-gradient(circle at 30% 30%, rgba(10,140,201,0.08), transparent 60%);
+            border: 3px solid var(--accent-2);
+            border-radius: 20px;
+            box-shadow: 0 0 50px rgba(200, 155, 60, 0.3), 
+                        inset 0 0 30px rgba(200, 155, 60, 0.08),
+                        0 0 80px rgba(10,140,201,0.15);
+            padding:32px;
+            position:relative;
+            overflow:hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        main#app::before{
+            content:'';
+            position:absolute;
+            top:0;
+            left:0;
+            right:0;
+            bottom:0;
+            background: radial-gradient(circle at 20% 50%, rgba(10, 140, 201, 0.05), transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(200, 155, 60, 0.05), transparent 50%);
+            pointer-events:none;
+        }
+
+        .search-section{
+            position:relative;
+            z-index:1;
+            margin-bottom:28px;
+        }
+
+        .search-title{
+            font-size:14px;
+            color:var(--accent-2);
+            text-transform:uppercase;
+            letter-spacing:2px;
+            margin-bottom:12px;
+            font-weight:700;
+        }
+
+        .search-row{
+            display:flex;
+            gap:10px;
+        }
+
+        input[type="text"]{
+            flex:1;
+            padding:14px 16px;
+            border-radius:8px;
+            border:2px solid var(--accent-2);
+            outline: none;
+            background: rgba(255,255,255,0.95);
+            color:#000;
+            font-size:15px;
+            font-weight:600;
+            transition: all 0.3s;
+        }
+        input[type="text"]:focus{
+            border-color:var(--blue);
+            box-shadow: 0 0 20px rgba(10, 140, 201, 0.5);
+            transform: scale(1.02);
+        }
+
+        button#btn-buscar{
+            padding:14px 24px;
+            border-radius:8px;
+            border:0;
+            cursor:pointer;
+            background: linear-gradient(135deg, var(--blue), var(--accent-2));
+            color:white;
+            font-weight:700;
+            text-transform:uppercase;
+            letter-spacing:1px;
+            box-shadow: 0 8px 24px rgba(10, 140, 201, 0.4);
+            transition: all 0.3s;
+            font-size:13px;
+        }
+        button#btn-buscar:hover{ 
+            transform: translateY(-3px);
+            box-shadow: 0 12px 32px rgba(10, 140, 201, 0.6);
+        }
+        button#btn-buscar:active{ 
+            transform: translateY(-1px);
+            opacity:0.9;
+        }
+
+        .champion-card{
+            position:relative;
+            z-index:1;
+            background: linear-gradient(135deg, rgba(255,255,255,0.98), rgba(240,230,216,0.98));
+            border-radius: 16px;
+            padding:28px;
+            color:#0A1428;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+            display:none;
+            max-height:80vh;
+            overflow-y:auto;
+        }
+
+        .champion-card.active{
+            display:block;
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp{
+            from{opacity:0;transform:translateY(20px)}
+            to{opacity:1;transform:translateY(0)}
+        }
+
+        .champion-header{
+            display:flex;
+            justify-content:space-between;
+            align-items:flex-start;
+            margin-bottom:16px;
+            gap:16px;
+        }
+
+        .champion-header h2{
+            margin:0;
+            font-size:28px;
+            color:var(--blue);
+            text-transform:capitalize;
+        }
+
+        .champion-role{
+            background: linear-gradient(135deg, var(--blue), var(--accent-2));
+            color:white;
+            padding:8px 14px;
+            border-radius:6px;
+            font-weight:700;
+            font-size:11px;
+            text-transform:uppercase;
+        }
+
+        .splash-container{
+            text-align:center;
+            margin:20px 0;
+            min-height:300px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            background: linear-gradient(135deg, rgba(10,140,201,0.15) 0%, rgba(200,155,60,0.1) 100%),
+                        radial-gradient(circle at center, rgba(10,140,201,0.1) 0%, transparent 70%);
+            border-radius:16px;
+            border:3px solid var(--accent-2);
+            overflow:hidden;
+            position:relative;
+            box-shadow: 0 8px 24px rgba(10,140,201,0.2), inset 0 0 20px rgba(200,155,60,0.1);
+        }
+
+        .splash-container::before{
+            content:'';
+            position:absolute;
+            top:0;
+            left:0;
+            right:0;
+            bottom:0;
+            background: radial-gradient(circle at center, rgba(255,255,255,0.02), transparent);
+            pointer-events:none;
+        }
+
+        .splash-container img{
+            max-width:100%;
+            max-height:380px;
+            object-fit:contain;
+            position:relative;
+            z-index:1;
+            filter: drop-shadow(0 0 20px rgba(10,140,201,0.3));
+            transition: transform 0.3s ease;
+        }
+
+        .splash-container:hover img{
+            transform: scale(1.05);
+        }
+
+        .champion-icon{
+            display:inline-block;
+            width:80px;
+            height:80px;
+            border-radius:12px;
+            border:2px solid var(--accent-2);
+            overflow:hidden;
+            margin-right:12px;
+            vertical-align:middle;
+            box-shadow: 0 4px 12px rgba(10,140,201,0.2);
+        }
+
+        .champion-icon img{
+            width:100%;
+            height:100%;
+            object-fit:cover;
+        }
+
+        .stats-container{
+            background: linear-gradient(135deg, rgba(0,0,0,0.05), rgba(0,0,0,0.02));
+            padding:16px;
+            border-radius:12px;
+            margin:16px 0;
+        }
+
+        .stat-row{
+            display:grid;
+            grid-template-columns: 80px 1fr 50px;
+            align-items:center;
+            gap:12px;
+            margin:10px 0;
+            font-size:13px;
+        }
+
+        .stat-label{
+            font-weight:700;
+            color:#0A1428;
+            font-size:12px;
+        }
+
+        .stat-bar-container{
+            background: #ddd;
+            border-radius:8px;
+            height:18px;
+            overflow:hidden;
+            border:1px solid #ccc;
+        }
+
+        .stat-bar{
+            height:100%;
+            width: var(--value);
+            background: linear-gradient(90deg, var(--blue), var(--accent-2));
+            transition: width 0.5s ease;
+            border-radius:8px;
+        }
+
+        .stat-value{
+            color:var(--blue);
+            font-weight:700;
+            text-align:right;
+            font-size:13px;
+        }
+
+        .abilities{
+            margin:16px 0;
+            font-size:12px;
+        }
+
+        .abilities-label{
+            font-weight:700;
+            color:#0A1428;
+            margin-bottom:8px;
+            font-size:13px;
+            text-transform:uppercase;
+        }
+
+        .ability-item{
+            background: linear-gradient(135deg, rgba(10,140,201,0.1), rgba(200,155,60,0.08));
+            padding:12px;
+            border-radius:8px;
+            margin-bottom:10px;
+            border-left:4px solid var(--blue);
+        }
+
+        .ability-name{
+            font-weight:700;
+            color:var(--blue);
+            margin-bottom:6px;
+            font-size:13px;
+        }
+
+        .ability-description{
+            color:#333;
+            font-size:12px;
+            line-height:1.6;
+            margin-bottom:6px;
+        }
+
+        .ability-info{
+            color:#555;
+            font-size:11px;
+            margin-top:6px;
+            padding-top:6px;
+            border-top:1px solid rgba(10,140,201,0.2);
+        }
+
+        .tags{
+            display:flex;
+            gap:8px;
+            margin:16px 0;
+            flex-wrap:wrap;
+        }
+
+        .tag{
+            background: var(--accent-2);
+            color:white;
+            padding:6px 12px;
+            border-radius:6px;
+            font-weight:600;
+            font-size:11px;
+            text-transform:uppercase;
+        }
+
+        @media (max-width:480px){
+            main#app{
+                padding:20px;
+            }
+            .champion-header h2{
+                font-size:22px;
+            }
+            .stat-row{
+                grid-template-columns: 70px 1fr 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main id="app">
+        <div class="search-section">
+            <div class="search-title">🔍 Buscar Campeón</div>
+            <div class="search-row">
+                <input id="champion" type="text" placeholder="Ej: Ahri, Garen, Lux...">
+                <button id="btn-buscar">Buscar</button>
+            </div>
+        </div>
+
+        <div class="champion-card" id="card">
+            <div class="champion-header">
+                <div>
+                    <div style="display:flex;align-items:center">
+                        <div class="champion-icon" id="champion-icon">
+                            <span style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:rgba(10,140,201,0.1);font-size:24px">👤</span>
+                        </div>
+                        <div>
+                            <h2 id="nombre">—</h2>
+                            <p style="margin:4px 0 0 0;color:#666;font-size:13px" id="titulo">—</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="champion-role" id="role">—</div>
+            </div>
+
+            <div class="splash-container" id="splash">
+                <span style="color:rgba(10,140,201,0.5);font-size:48px">?</span>
+            </div>
+
+            <div class="tags" id="tags"></div>
+
+            <div class="stats-container">
+                <div class="stat-row">
+                    <span class="stat-label">Ataque</span>
+                    <div class="stat-bar-container"><div class="stat-bar" id="attack-bar" style="--value:50%"></div></div>
+                    <span class="stat-value" id="attack-val">—</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Defensa</span>
+                    <div class="stat-bar-container"><div class="stat-bar" id="defense-bar" style="--value:50%"></div></div>
+                    <span class="stat-value" id="defense-val">—</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Magia</span>
+                    <div class="stat-bar-container"><div class="stat-bar" id="magic-bar" style="--value:50%"></div></div>
+                    <span class="stat-value" id="magic-val">—</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Dificultad</span>
+                    <div class="stat-bar-container"><div class="stat-bar" id="difficulty-bar" style="--value:50%"></div></div>
+                    <span class="stat-value" id="difficulty-val">—</span>
+                </div>
+            </div>
+
+            <div style="margin:16px 0" id="stats-meta-section">
+                <div class="abilities-label">📊 Estadísticas Competitivas <span style="font-size:11px;color:#888">(LeagueOfGraphs)</span></div>
+                <div style="background:linear-gradient(135deg,rgba(10,140,201,0.08),rgba(200,155,60,0.05));padding:12px;border-radius:8px">
+                    <div style="color:#444;font-size:12px;line-height:1.8">
+                        <strong>Tasa de Victoria:</strong> <span id="win-rate" style="color:var(--blue);font-weight:700;cursor:pointer">—</span><br>
+                        <strong>Tasa de Selección:</strong> <span id="pick-rate" style="color:var(--blue);font-weight:700">—</span><br>
+                        <strong>Tasa de Ban:</strong> <span id="ban-rate" style="color:var(--blue);font-weight:700">—</span>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin:16px 0" id="counters-section">
+                <div class="abilities-label">⚔️ Contracampeones (Peores Matchups)</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap" id="counters-list"></div>
+            </div>
+
+            <div style="margin:16px 0" id="synergies-section">
+                <div class="abilities-label">🤝 Aliados (Mejores Sinergia)</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap" id="synergies-list"></div>
+            </div>
+
+            <div style="margin:16px 0;padding:16px;background:linear-gradient(135deg,rgba(10,140,201,0.05),rgba(200,155,60,0.05));border-radius:8px;border-left:4px solid var(--blue)">
+                <p id="lore" style="color:#444;font-size:13px;line-height:1.6;margin:0">—</p>
+            </div>
+
+            <div class="abilities">
+                <div class="abilities-label">Habilidades Detalladas</div>
+                <div id="abilities-list"></div>
+            </div>
+
+            <div style="margin:16px 0" id="stats-scaling-section">
+                <div class="abilities-label">Escalado por Nivel</div>
+                <div style="background:linear-gradient(135deg,rgba(10,140,201,0.08),rgba(200,155,60,0.05));padding:12px;border-radius:8px">
+                    <div id="scaling-info" style="color:#444;font-size:12px;line-height:1.6"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="lol.js" defer></script>
+</body>
+</html>

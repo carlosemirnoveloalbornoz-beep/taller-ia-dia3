@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pokédex — API Día 3</title>
+    <style>
+        :root{
+            --bg: #1a1a2e;
+            --accent: #ff006e;
+            --gold: #ffd60a;
+            --radius: 20px;
+            --type-normal: #A8A878;
+            --type-fire: #F08030;
+            --type-water: #6890F0;
+            --type-electric: #F8D030;
+            --type-grass: #78C850;
+            --type-ice: #98D8D8;
+            --type-fighting: #C03028;
+            --type-poison: #A040A0;
+            --type-ground: #E0C068;
+            --type-flying: #A890F0;
+            --type-psychic: #F85888;
+            --type-bug: #A8B820;
+            --type-rock: #B8A038;
+            --type-ghost: #705898;
+            --type-dragon: #7038F8;
+            --type-dark: #705848;
+            --type-steel: #B8B8D0;
+            --type-fairy: #EE99AC;
+        }
+        *{box-sizing:border-box}
+        html,body{height:100%;margin:0;font-family:'Segoe UI', Roboto, 'Courier New', monospace;}
+        body{
+          font-family: 'Lato', sans-serif;
+            background-color: var(--black);
+            background-image: url('https://fondosmil.co/fondo/12145.jpg');
+            /* Abstract dark background */
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: var(--white);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        main#app{
+            width:100%;
+            max-width:650px;
+            background: linear-gradient(135deg, rgba(42,42,78,0.95) 0%, rgba(31,31,61,0.95) 100%),
+                        radial-gradient(circle at 30% 30%, rgba(255,0,110,0.08), transparent 60%);
+            border: 4px solid var(--gold);
+            border-radius: var(--radius);
+            box-shadow: 0 0 50px rgba(255, 214, 10, 0.4), 
+                        inset 0 0 30px rgba(255, 214, 10, 0.1),
+                        0 0 80px rgba(255,0,110,0.2);
+            padding:32px;
+            position:relative;
+            overflow:hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        main#app::before{
+            content:'';
+            position:absolute;
+            top:0;
+            left:0;
+            right:0;
+            bottom:0;
+            background: radial-gradient(circle at 20% 50%, rgba(255, 0, 110, 0.1), transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(248, 208, 48, 0.1), transparent 50%);
+            pointer-events:none;
+        }
+
+        .search-section{
+            position:relative;
+            z-index:1;
+            margin-bottom:28px;
+        }
+
+        .search-title{
+            font-size:14px;
+            color:var(--gold);
+            text-transform:uppercase;
+            letter-spacing:2px;
+            margin-bottom:12px;
+            font-weight:700;
+        }
+
+        .search-row{
+            display:flex;
+            gap:10px;
+        }
+
+        input[type="text"]{
+            flex:1;
+            padding:14px 16px;
+            border-radius:12px;
+            border:2px solid var(--gold);
+            outline: none;
+            background: rgba(255,255,255,0.95);
+            color:#000;
+            font-size:15px;
+            font-weight:600;
+            transition: all 0.3s;
+        }
+        input[type="text"]:focus{
+            border-color:var(--accent);
+            box-shadow: 0 0 20px rgba(255, 0, 110, 0.5);
+            transform: scale(1.02);
+        }
+
+        button#btn-buscar{
+            padding:14px 24px;
+            border-radius:12px;
+            border:0;
+            cursor:pointer;
+            background: linear-gradient(135deg, var(--accent), var(--gold));
+            color:white;
+            font-weight:700;
+            text-transform:uppercase;
+            letter-spacing:1px;
+            box-shadow: 0 8px 24px rgba(255, 0, 110, 0.4);
+            transition: all 0.3s;
+            font-size:13px;
+        }
+        button#btn-buscar:hover{ 
+            transform: translateY(-3px);
+            box-shadow: 0 12px 32px rgba(255, 0, 110, 0.6);
+        }
+        button#btn-buscar:active{ 
+            transform: translateY(-1px);
+            opacity:0.9;
+        }
+
+        .pokemon-card{
+            position:relative;
+            z-index:1;
+            background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(250,250,250,0.98));
+            border-radius: var(--radius);
+            padding:24px;
+            color:#1a1a2e;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.3);
+            display:none;
+        }
+
+        .pokemon-card.active{
+            display:block;
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp{
+            from{opacity:0;transform:translateY(20px)}
+            to{opacity:1;transform:translateY(0)}
+        }
+
+        .pokemon-header{
+            display:flex;
+            justify-content:space-between;
+            align-items:flex-start;
+            margin-bottom:16px;
+        }
+
+        .pokemon-header h2{
+            margin:0;
+            font-size:28px;
+            color:var(--accent);
+            text-transform:capitalize;
+        }
+
+        .pokemon-id{
+            background: var(--gold);
+            color:#000;
+            padding:6px 12px;
+            border-radius:8px;
+            font-weight:700;
+            font-size:12px;
+        }
+
+        .sprite-container{
+            text-align:center;
+            margin:20px 0;
+            min-height:200px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            background: radial-gradient(circle, rgba(255,214,10,0.1) 0%, transparent 70%);
+            border-radius:16px;
+            border:2px dashed rgba(255,214,10,0.3);
+        }
+
+        .sprite-container img{
+            max-width:100%;
+            max-height:200px;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+        }
+
+        .types-container{
+            display:flex;
+            gap:8px;
+            margin:16px 0;
+            flex-wrap:wrap;
+        }
+
+        .type-badge{
+            padding:8px 14px;
+            border-radius:20px;
+            font-weight:700;
+            font-size:12px;
+            text-transform:uppercase;
+            color:white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            letter-spacing:0.5px;
+        }
+
+        .stats{
+            background: linear-gradient(135deg, rgba(0,0,0,0.05), rgba(0,0,0,0.02));
+            padding:16px;
+            border-radius:12px;
+            margin:16px 0;
+        }
+
+        .stat-row{
+            display:flex;
+            justify-content:space-between;
+            margin:8px 0;
+            font-size:14px;
+        }
+
+        .stat-label{
+            font-weight:600;
+            color:#333;
+        }
+
+        .stat-value{
+            color:var(--accent);
+            font-weight:700;
+        }
+
+        .abilities{
+            margin:16px 0;
+            font-size:13px;
+        }
+
+        .abilities-label{
+            font-weight:700;
+            color:#333;
+            margin-bottom:6px;
+        }
+
+        .abilities-list{
+            color:#555;
+            line-height:1.6;
+        }
+
+        .stats-base{
+            background: linear-gradient(135deg, rgba(0,0,0,0.05), rgba(0,0,0,0.02));
+            padding:16px;
+            border-radius:12px;
+            margin:16px 0;
+        }
+
+        .stat-base-row{
+            display:grid;
+            grid-template-columns: 60px 1fr 40px;
+            align-items:center;
+            gap:10px;
+            margin:10px 0;
+            font-size:13px;
+        }
+
+        .stat-base-label{
+            font-weight:700;
+            color:#333;
+            font-size:12px;
+        }
+
+        .stat-bar-container{
+            background: #ddd;
+            border-radius:8px;
+            height:16px;
+            overflow:hidden;
+            border:1px solid #ccc;
+        }
+
+        .stat-bar{
+            height:100%;
+            width: var(--value);
+            background: linear-gradient(90deg, #ff006e, #ffd60a);
+            transition: width 0.5s ease;
+            border-radius:8px;
+        }
+
+        .stat-base-value{
+            color:var(--accent);
+            font-weight:700;
+            text-align:right;
+            min-width:35px;
+        }
+
+        .movimientos{
+            margin:16px 0;
+            font-size:13px;
+        }
+
+        .movimientos-label{
+            font-weight:700;
+            color:#333;
+            margin-bottom:8px;
+            font-size:14px;
+        }
+
+        .movimientos-list{
+            background: linear-gradient(135deg, rgba(255,0,110,0.1), rgba(255,214,10,0.08));
+            padding:12px;
+            border-radius:8px;
+            color:#444;
+            line-height:1.8;
+        }
+
+        .evolutions{
+            margin:16px 0;
+            font-size:13px;
+        }
+
+        .evolutions-label{
+            font-weight:700;
+            color:#333;
+            margin-bottom:10px;
+            font-size:14px;
+        }
+
+        .evolutions-chain{
+            display:flex;
+            gap:8px;
+            flex-wrap:wrap;
+            align-items:center;
+        }
+
+        .evolution-badge{
+            background: linear-gradient(135deg, var(--accent), var(--gold));
+            color:white;
+            padding:8px 12px;
+            border-radius:8px;
+            font-weight:600;
+            font-size:12px;
+            box-shadow: 0 4px 12px rgba(255,0,110,0.3);
+            text-transform:capitalize;
+        }
+
+        .evolution-arrow{
+            color:var(--accent);
+            font-weight:700;
+            font-size:16px;
+        }
+
+        @media (max-width:480px){
+            main#app{
+                padding:20px;
+            }
+            .pokemon-header h2{
+                font-size:22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main id="app">
+        <div class="search-section">
+            <div class="search-title">🔍 Buscar Pokémon</div>
+            <div class="search-row">
+                <input id="pokemon" type="text" placeholder="Ej: pikachu, charizard, dragonite...">
+                <button id="btn-buscar">Buscar</button>
+            </div>
+        </div>
+
+        <div class="pokemon-card" id="card">
+            <div class="pokemon-header">
+                <h2 id="nombre">—</h2>
+                <div class="pokemon-id" id="id-badge">#000</div>
+            </div>
+
+            <div class="sprite-container" id="sprite">
+                <span style="color:rgba(255,214,10,0.5);font-size:48px">?</span>
+            </div>
+
+            <div class="types-container" id="types"></div>
+
+            <div class="stats">
+                <div class="stat-row">
+                    <span class="stat-label">Altura</span>
+                    <span class="stat-value" id="altura">—</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Peso</span>
+                    <span class="stat-value" id="peso">—</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Experiencia Base</span>
+                    <span class="stat-value" id="exp">—</span>
+                </div>
+            </div>
+
+            <div class="stats-base">
+                <div class="stat-base-row">
+                    <span class="stat-base-label">HP</span>
+                    <div class="stat-bar-container"><div class="stat-bar" id="hp-bar" style="--value:50%"></div></div>
+                    <span class="stat-base-value" id="hp-val">—</span>
+                </div>
+                <div class="stat-base-row">
+                    <span class="stat-base-label">Ataque</span>
+                    <div class="stat-bar-container"><div class="stat-bar" id="ataque-bar" style="--value:50%"></div></div>
+                    <span class="stat-base-value" id="ataque-val">—</span>
+                </div>
+                <div class="stat-base-row">
+                    <span class="stat-base-label">Defensa</span>
+                    <div class="stat-bar-container"><div class="stat-bar" id="defensa-bar" style="--value:50%"></div></div>
+                    <span class="stat-base-value" id="defensa-val">—</span>
+                </div>
+                <div class="stat-base-row">
+                    <span class="stat-base-label">At. Esp.</span>
+                    <div class="stat-bar-container"><div class="stat-bar" id="ataque-esp-bar" style="--value:50%"></div></div>
+                    <span class="stat-base-value" id="ataque-esp-val">—</span>
+                </div>
+                <div class="stat-base-row">
+                    <span class="stat-base-label">Def. Esp.</span>
+                    <div class="stat-bar-container"><div class="stat-bar" id="defensa-esp-bar" style="--value:50%"></div></div>
+                    <span class="stat-base-value" id="defensa-esp-val">—</span>
+                </div>
+                <div class="stat-base-row">
+                    <span class="stat-base-label">Velocidad</span>
+                    <div class="stat-bar-container"><div class="stat-bar" id="velocidad-bar" style="--value:50%"></div></div>
+                    <span class="stat-base-value" id="velocidad-val">—</span>
+                </div>
+            </div>
+
+            <div class="abilities">
+                <div class="abilities-label">Habilidades</div>
+                <div class="abilities-list" id="habilidades">—</div>
+            </div>
+
+            <div class="movimientos" id="movimientos-section" style="display:none">
+                <div class="movimientos-label">Movimientos Iniciales</div>
+                <div class="movimientos-list" id="movimientos">—</div>
+            </div>
+
+            <div class="evolutions" id="evoluciones-section" style="display:none">
+                <div class="evolutions-label">Cadena Evolutiva</div>
+                <div class="evolutions-chain" id="chain">—</div>
+            </div>
+        </div>
+    </main>
+
+    <script src="api-web.js" defer></script>
+</body>
+</html>
